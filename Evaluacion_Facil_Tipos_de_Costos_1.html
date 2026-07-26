@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Fácil · Tipos de Costos · IBES</title>
+<style>
+  :root{
+    --navy:#1E2761;
+    --navy-dark:#141A47;
+    --amber:#F2B705;
+    --ice:#CADCFC;
+    --light1:#E7EAF7;
+    --light2:#FFF3D6;
+    --ink:#2A2A2A;
+    --gray:#5A6B8C;
+    --green:#1E8E5A;
+    --red:#C8102E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Calibri,Arial,sans-serif;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dark) 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    color:var(--ink);
+  }
+  .card{
+    background:#fff;
+    width:100%;
+    max-width:680px;
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);
+    overflow:hidden;
+  }
+  .header{
+    background:var(--navy);
+    padding:22px 28px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .header .logo{
+    width:46px;height:46px;border-radius:10px;background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:bold;color:var(--navy);font-size:13px;letter-spacing:0.5px;
+    flex-shrink:0;
+  }
+  .header .titles{color:#fff;}
+  .header .titles .kicker{
+    color:var(--amber);font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;
+  }
+  .header .titles h1{margin:2px 0 0;font-size:18px;font-weight:bold;}
+  .body{padding:32px 28px;}
+
+  /* ---- Pantalla de inicio ---- */
+  #gate p{color:var(--gray);font-size:14.5px;line-height:1.5;margin:0 0 22px;}
+  #gate label{display:block;font-weight:bold;color:var(--navy);font-size:14px;margin-bottom:8px;}
+  #gate input[type=text]{
+    width:100%;padding:13px 14px;border:2px solid var(--light1);border-radius:10px;
+    font-size:15px;font-family:inherit;outline:none;transition:border-color .15s;
+  }
+  #gate input[type=text]:focus{border-color:var(--navy);}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--navy);color:#fff;border:none;border-radius:10px;
+    padding:13px 26px;font-size:15px;font-weight:bold;cursor:pointer;
+    font-family:inherit;transition:transform .1s, background .15s;
+  }
+  .btn:hover{background:var(--navy-dark);}
+  .btn:active{transform:scale(0.97);}
+  .btn.amber{background:var(--amber);color:var(--navy);}
+  .btn.amber:hover{background:#d9a300;}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-row{display:flex;justify-content:space-between;gap:12px;margin-top:26px;}
+  .btn-ghost{
+    background:#fff;color:var(--navy);border:2px solid var(--light1);
+  }
+  .btn-ghost:hover{background:var(--light1);}
+
+  /* ---- Progreso ---- */
+  .progress-wrap{margin-bottom:22px;}
+  .progress-label{
+    display:flex;justify-content:space-between;font-size:12.5px;font-weight:bold;
+    color:var(--gray);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;
+  }
+  .progress-bar{height:8px;background:var(--light1);border-radius:6px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--amber);border-radius:6px;transition:width .25s;}
+
+  /* ---- Pregunta ---- */
+  .qtext{font-size:18px;font-weight:bold;color:var(--navy);margin:0 0 20px;line-height:1.4;font-family:Cambria,Georgia,serif;}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option{
+    display:flex;align-items:center;gap:12px;
+    border:2px solid var(--light1);border-radius:10px;padding:13px 16px;
+    cursor:pointer;transition:border-color .15s, background .15s;font-size:14.5px;
+  }
+  .option:hover{border-color:var(--ice);background:var(--light1);}
+  .option.selected{border-color:var(--navy);background:var(--light1);}
+  .option .letter{
+    width:28px;height:28px;border-radius:50%;background:var(--light1);color:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;flex-shrink:0;
+  }
+  .option.selected .letter{background:var(--navy);color:#fff;}
+
+  /* ---- Resultado ---- */
+  #result{text-align:center;}
+  #result .scorebox{
+    width:150px;height:150px;border-radius:50%;background:var(--navy);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    margin:8px auto 22px;
+  }
+  #result .scorebox .num{font-size:44px;font-weight:bold;color:#fff;font-family:Cambria,serif;line-height:1;}
+  #result .scorebox .of{font-size:12px;color:var(--ice);margin-top:2px;}
+  #result h2{color:var(--navy);font-family:Cambria,serif;margin:0 0 6px;}
+  #result .sub{color:var(--gray);font-size:14px;margin:0 0 26px;}
+  #result .statrow{display:flex;gap:12px;margin-bottom:24px;}
+  #result .stat{
+    flex:1;background:var(--light1);border-radius:10px;padding:16px 10px;
+  }
+  #result .stat.correct{background:#E4F6EC;}
+  #result .stat.wrong{background:#FBE7EA;}
+  #result .stat .n{font-size:24px;font-weight:bold;color:var(--navy);}
+  #result .stat.correct .n{color:var(--green);}
+  #result .stat.wrong .n{color:var(--red);}
+  #result .stat .l{font-size:11.5px;color:var(--gray);font-weight:bold;text-transform:uppercase;letter-spacing:0.4px;margin-top:2px;}
+  .footer-note{
+    text-align:center;font-size:12px;color:var(--gray);padding:16px 28px 24px;
+  }
+  .hidden{display:none !important;}
+  .qcounter{font-size:12.5px;color:var(--gray);font-weight:bold;}
+
+  /* ---- Revisión de respuestas ---- */
+  #reviewScreen h2{color:var(--navy);font-family:Cambria,serif;margin:0 0 4px;text-align:center;}
+  #reviewScreen .sub{color:var(--gray);font-size:13.5px;text-align:center;margin:0 0 20px;}
+  .review-item{
+    border:2px solid var(--light1);border-radius:12px;padding:14px 16px;margin-bottom:12px;
+  }
+  .review-item.is-correct{border-color:#B7E4C7;background:#F3FBF6;}
+  .review-item.is-wrong{border-color:#F3C1CB;background:#FEF4F5;}
+  .review-item .rq{
+    display:flex;gap:10px;align-items:flex-start;font-weight:bold;color:var(--navy);font-size:14px;margin-bottom:8px;
+  }
+  .review-item .rq .badge{
+    flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:#fff;font-weight:bold;
+  }
+  .review-item.is-correct .badge{background:var(--green);}
+  .review-item.is-wrong .badge{background:var(--red);}
+  .review-item .rlabel{font-size:12.5px;color:var(--gray);margin-top:2px;}
+  .review-item .ranswer{font-size:13.5px;color:var(--ink);margin:2px 0 0 32px;}
+  .review-item .ranswer.correct-answer{color:var(--green);font-weight:bold;}
+  .review-item .ranswer.your-answer-wrong{color:var(--red);font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="logo">IBES</div>
+    <div class="titles">
+      <div class="kicker">Costos I · Instituto Bolivariano Esdiseños</div>
+      <h1>Evaluación Fácil: Tipos de Costos</h1>
+    </div>
+  </div>
+  <div class="body">
+
+    <!-- PANTALLA 1: NOMBRE -->
+    <div id="gate">
+      <p>Responde las 17 preguntas sencillas de selección múltiple sobre tipos de costos. Al finalizar verás tu nota sobre 10. Puedes moverte entre preguntas con "Atrás" y "Adelante" antes de entregar.</p>
+      <label for="studentName">Nombre completo del estudiante</label>
+      <input type="text" id="studentName" placeholder="Escribe tu nombre y apellido">
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn" id="startBtn">Continuar →</button>
+      </div>
+    </div>
+
+    <!-- PANTALLA 2: PREGUNTAS -->
+    <div id="quiz" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span class="qcounter" id="qcounter">Pregunta 1 de 20</span>
+          <span id="answeredCount">0/20 respondidas</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+      </div>
+      <div class="qtext" id="qtext"></div>
+      <div class="options" id="options"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="backBtn">← Atrás</button>
+        <button class="btn amber" id="nextBtn">Adelante →</button>
+      </div>
+    </div>
+
+    <!-- PANTALLA 3: RESULTADO -->
+    <div id="result" class="hidden">
+      <div class="scorebox">
+        <div class="num" id="finalScore">0.0</div>
+        <div class="of">SOBRE 10</div>
+      </div>
+      <h2 id="resultName">¡Evaluación terminada!</h2>
+      <p class="sub" id="resultSub"></p>
+      <div class="statrow">
+        <div class="stat correct"><div class="n" id="correctCount">0</div><div class="l">Correctas</div></div>
+        <div class="stat wrong"><div class="n" id="wrongCount">0</div><div class="l">Incorrectas</div></div>
+      </div>
+      <button class="btn amber" id="reviewBtn" style="width:100%;">Ver cuáles me quedaron bien y mal →</button>
+    </div>
+
+    <!-- PANTALLA 4: REVISIÓN DETALLADA -->
+    <div id="reviewScreen" class="hidden">
+      <h2>Revisión de tus respuestas</h2>
+      <p class="sub" id="reviewSub"></p>
+      <div id="reviewList"></div>
+      <button class="btn btn-ghost" id="backToResultBtn" style="width:100%;">← Volver al resultado</button>
+    </div>
+
+  </div>
+  <div class="footer-note">
+    Docente: <strong>Marlon René Hernández Espinosa</strong> · Instituto Bolivariano Esdiseños — IBES
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q: "¿Cuál de los siguientes es un costo fijo?", options: ["Materia prima", "Arriendo", "Comisiones", "Empaques"], correct: 1 },
+  { q: "Un costo variable cambia según...", options: ["El clima", "La producción", "El color del producto", "El nombre de la empresa"], correct: 1 },
+  { q: "¿Cuál de estos es un ejemplo de costo variable?", options: ["Arriendo", "Materia prima", "Seguro", "Salario del gerente"], correct: 1 },
+  { q: "Un costo mixto tiene...", options: ["Solo parte fija", "Solo parte variable", "Una parte fija y una parte variable", "Ninguna parte"], correct: 2 },
+  { q: "¿Cuál de estos es un ejemplo de costo mixto?", options: ["Factura de energía eléctrica", "Harina", "Arriendo", "Comisión"], correct: 0 },
+  { q: "Un costo directo se puede identificar fácilmente con...", options: ["Toda la empresa", "Una unidad del producto", "El gobierno", "Ningún producto"], correct: 1 },
+  { q: "¿Cuál de estos es un ejemplo de costo directo?", options: ["Salario del supervisor", "Energía general", "Madera de una mesa", "Arriendo"], correct: 2 },
+  { q: "Un costo indirecto se reparte entre...", options: ["Un solo producto", "Varios productos", "Los clientes", "Los proveedores"], correct: 1 },
+  { q: "¿Cuál de estos es un ejemplo de costo indirecto?", options: ["Tela de un jean", "Salario del supervisor de planta", "Hilo", "Cremallera"], correct: 1 },
+  { q: "La mano de obra directa es el pago a...", options: ["El contador", "Quien fabrica el producto", "El gerente", "El vigilante"], correct: 1 },
+  { q: "Los elementos del costo de producción son:", options: ["Materia prima, mano de obra y CIF", "Activos, pasivos y patrimonio", "Ingresos y gastos", "Ventas y compras"], correct: 0 },
+  { q: "Si la empresa no produce nada, el costo fijo...", options: ["Desaparece", "Sigue existiendo", "Se vuelve variable", "Se duplica"], correct: 1 },
+  { q: "Si se produce más, el costo variable TOTAL...", options: ["Sube", "Baja", "No cambia", "Desaparece"], correct: 0 },
+  { q: "El costo FIJO por unidad, al producir más...", options: ["Sube", "Baja", "No cambia", "Se duplica"], correct: 1 },
+  { q: "¿Cuál de estos es un gasto administrativo?", options: ["Materia prima", "Salario del gerente", "Mano de obra directa", "Energía de la planta"], correct: 1 },
+  { q: "¿Cuál de estos es un gasto de ventas?", options: ["Arriendo de la planta", "Publicidad", "Mano de obra", "Depreciación"], correct: 1 },
+  { q: "El costo total de producción se calcula sumando:", options: ["Solo la materia prima", "Materia prima + Mano de obra + CIF", "Solo el precio de venta", "Solo los gastos administrativos"], correct: 1 },
+];
+
+let current = 0;
+let studentName = "";
+const answers = new Array(QUESTIONS.length).fill(null);
+
+const gate = document.getElementById('gate');
+const quiz = document.getElementById('quiz');
+const result = document.getElementById('result');
+const reviewScreen = document.getElementById('reviewScreen');
+const qtext = document.getElementById('qtext');
+const optionsDiv = document.getElementById('options');
+const qcounter = document.getElementById('qcounter');
+const answeredCount = document.getElementById('answeredCount');
+const progressFill = document.getElementById('progressFill');
+const backBtn = document.getElementById('backBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  const nameInput = document.getElementById('studentName');
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameInput.style.borderColor = '#C8102E';
+    nameInput.focus();
+    return;
+  }
+  studentName = name;
+  gate.classList.add('hidden');
+  quiz.classList.remove('hidden');
+  renderQuestion();
+});
+
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  qcounter.textContent = `Pregunta ${current + 1} de ${QUESTIONS.length}`;
+  const answeredTotal = answers.filter(a => a !== null).length;
+  answeredCount.textContent = `${answeredTotal}/${QUESTIONS.length} respondidas`;
+  progressFill.style.width = ((current + 1) / QUESTIONS.length * 100) + '%';
+  qtext.textContent = item.q;
+  optionsDiv.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  item.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[current] === i ? ' selected' : '');
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.addEventListener('click', () => {
+      answers[current] = i;
+      renderQuestion();
+    });
+    optionsDiv.appendChild(div);
+  });
+  backBtn.disabled = current === 0;
+  nextBtn.textContent = current === QUESTIONS.length - 1 ? 'Finalizar y ver nota →' : 'Adelante →';
+}
+
+backBtn.addEventListener('click', () => {
+  if (current > 0) { current--; renderQuestion(); }
+});
+
+nextBtn.addEventListener('click', () => {
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+function finishQuiz(){
+  const unanswered = answers.filter(a => a === null).length;
+  if (unanswered > 0) {
+    const goBack = confirm(`Te faltan ${unanswered} pregunta(s) sin responder. Se calificarán como incorrectas. ¿Deseas finalizar de todas formas?`);
+    if (!goBack) return;
+  }
+  let correct = 0;
+  QUESTIONS.forEach((item, i) => { if (answers[i] === item.correct) correct++; });
+  const wrong = QUESTIONS.length - correct;
+  const score = (correct / QUESTIONS.length) * 10;
+
+  document.getElementById('resultName').textContent = studentName;
+  document.getElementById('resultSub').textContent = `Resultado de la evaluación de Tipos de Costos · Costos I`;
+  document.getElementById('finalScore').textContent = score.toFixed(1);
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong;
+
+  quiz.classList.add('hidden');
+  result.classList.remove('hidden');
+}
+
+function renderReview(){
+  const letters = ['A','B','C','D'];
+  document.getElementById('reviewSub').textContent = `${studentName} · revisa pregunta por pregunta cuáles te quedaron bien y cuáles mal`;
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  QUESTIONS.forEach((item, i) => {
+    const given = answers[i];
+    const isCorrect = given === item.correct;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isCorrect ? 'is-correct' : 'is-wrong');
+    const givenText = given === null ? 'No respondiste esta pregunta' : `${letters[given]}. ${item.options[given]}`;
+    let html = `<div class="rq"><span class="badge">${isCorrect ? '✓' : '✗'}</span><span>Pregunta ${i + 1}: ${item.q}</span></div>`;
+    html += `<div class="ranswer ${isCorrect ? '' : 'your-answer-wrong'}">Tu respuesta: ${givenText}</div>`;
+    if (!isCorrect) {
+      html += `<div class="ranswer correct-answer">Respuesta correcta: ${letters[item.correct]}. ${item.options[item.correct]}</div>`;
+    }
+    div.innerHTML = html;
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('reviewBtn').addEventListener('click', () => {
+  renderReview();
+  result.classList.add('hidden');
+  reviewScreen.classList.remove('hidden');
+});
+
+document.getElementById('backToResultBtn').addEventListener('click', () => {
+  reviewScreen.classList.add('hidden');
+  result.classList.remove('hidden');
+});
+</script>
+</body>
+</html>
